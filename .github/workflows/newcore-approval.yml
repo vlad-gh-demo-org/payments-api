@@ -1,7 +1,7 @@
 # DEMO STAND-IN for the NewCore GitHub App.
 # The real App posts a required check named "NewCore approval" and asks the OBO owner on phone/web.
 # Here a workflow job with the same name simulates it, so the flow is visible on real PRs.
-#   Approve:      comment  /newcore approve              (approvers in .newcore/policy.json)
+#   Approve:      comment  /newcore approve              (anyone with write or admin on the repo)
 #   Break-glass:  comment  /newcore break-glass <reason> (simulated YubiKey approval)
 name: newcore-approval-demo
 on:
@@ -50,7 +50,9 @@ jobs:
             const head = (await github.rest.git.getCommit({ owner, repo, commit_sha: pr.head.sha })).data.committer.date;
             const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: pr.number, per_page: 100 });
             const fresh = comments.filter(c => c.created_at >= head);
-            const approve = fresh.find(c => /^\/newcore approve\b/.test(c.body.trim()) && pol.approvers.includes(c.user.login));
+            const canApprove = async u => { try { return ["write", "admin"].includes((await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username: u })).data.permission); } catch (e) { return false; } };
+            let approve = null;
+            for (const c of fresh) if (/^\/newcore approve\b/.test(c.body.trim()) && await canApprove(c.user.login)) { approve = c; break; }
             const bg = fresh.find(c => /^\/newcore break-glass\s+\S/.test(c.body.trim()) && ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(c.author_association));
             if (bg) {
               const reason = bg.body.trim().replace(/^\/newcore break-glass\s+/, '');
