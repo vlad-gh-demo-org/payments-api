@@ -1,0 +1,10 @@
+{
+  "_comment": "DEMO stand-in for the NewCore policy. In the product this lives in NewCore, not in the repo.",
+  "approvers": ["vlad-newcore"],
+  "categories": {
+    "CODEOWNERS": ["CODEOWNERS", ".github/CODEOWNERS", "docs/CODEOWNERS"],
+    "CI": [".github/workflows/**", ".github/actions/**"],
+    "Secrets & IAM": ["*.secrets.*", ".env*", "**/iam*"],
+    "Infrastructure": ["**/*.tf", "**/Chart.yaml", "charts/**", "**/Dockerfile", "k8s/**", "kubernetes/**"]
+  }
+}
