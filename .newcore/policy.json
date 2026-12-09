@@ -1,6 +1,7 @@
 {
   "_comment": "DEMO stand-in for the NewCore policy. In the product this lives in NewCore, not in the repo.",
-  "approvers": ["vlad-newcore"],
+  "approver": "obo-owner",
+  "approve_with": "write or admin permission on the repo",
   "categories": {
     "CODEOWNERS": ["CODEOWNERS", ".github/CODEOWNERS", "docs/CODEOWNERS"],
     "CI": [".github/workflows/**", ".github/actions/**"],
