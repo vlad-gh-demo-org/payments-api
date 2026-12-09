@@ -1,0 +1,4 @@
+# Sensitive areas need an owner
+/infra/ @vlad-newcore
+/.github/ @vlad-newcore
+/charts/ @vlad-newcore

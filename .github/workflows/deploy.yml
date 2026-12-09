@@ -1,0 +1,20 @@
+name: deploy
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: staging or production
+        default: staging
+jobs:
+  staging:
+    if: inputs.target == 'staging'
+    runs-on: ubuntu-22.04
+    environment: staging
+    steps:
+      - run: echo "deploying payments-api to staging"
+  production:
+    if: inputs.target == 'production'
+    runs-on: ubuntu-22.04
+    environment: production
+    steps:
+      - run: echo "deploying payments-api to production"
