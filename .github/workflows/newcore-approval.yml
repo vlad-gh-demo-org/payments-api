@@ -29,7 +29,7 @@ jobs:
             const pr = context.payload.pull_request;
             // policy is read from the base branch, so a PR can't weaken its own policy
             const pol = JSON.parse(Buffer.from((await github.rest.repos.getContent({ owner, repo, path: '.newcore/policy.json', ref: pr.base.ref })).data.content, 'base64').toString());
-            const glob = (p, s) => {
+            const gm = (p, s) => {
               let re = '';
               for (let i = 0; i < p.length; i++) {
                 if (p[i] === '*' && p[i + 1] === '*') { const d = p[i + 2] === '/'; re += d ? '(?:.*/)?' : '.*'; i += d ? 2 : 1; }
@@ -39,7 +39,7 @@ jobs:
               return new RegExp('^' + (!p.includes('/') ? '(?:.*/)?' : '') + re + '$').test(s);
             };
             const files = (await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: pr.number, per_page: 100 })).map(f => f.filename);
-            const hits = files.flatMap(f => { for (const [c, gl] of Object.entries(pol.categories)) if (gl.some(g => glob(g, f))) return [{ f, c }]; return []; });
+            const hits = files.flatMap(f => { for (const [c, gl] of Object.entries(pol.categories)) if (gl.some(g => gm(g, f))) return [{ f, c }]; return []; });
             const s = core.summary.addHeading('NewCore approval (demo stand-in for the GitHub App)', 2);
             if (!hits.length) {
               await s.addRaw(`**Allowed · logged only**\n\nNo sensitive path changed in ${files.length} file(s).`, true).write();
